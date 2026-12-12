@@ -26,6 +26,10 @@ class DevCog(commands.Cog, name='Dev', command_attrs=dict(hidden=True)):
         self.bot: commands.Bot = bot
         self.LOG_CHANNEL: TextChannel = None
     
+    async def cog_check(self, ctx: commands.Context) -> bool:
+        # 開発用コマンドは他のチャンネルのメッセージも読めるため、オーナーだけに限る
+        return await self.bot.is_owner(ctx.author)
+
     @commands.Cog.listener(name='on_ready')
     async def setup(self):
         self.LOG_CHANNEL = self.bot.get_channel(LOG_CHANNEL_ID)
@@ -38,7 +42,8 @@ class DevCog(commands.Cog, name='Dev', command_attrs=dict(hidden=True)):
             fields=[
                 EmbedField(
                     name='Command',
-                    value=f'```{ctx.message.content}```',
+                    # メッセージ本文はログに残さない（引数に利用者の投稿が含まれるため）
+                    value=f'```{ctx.command.qualified_name if ctx.command else "unknown"}```',
                     inline=False
                 ),
                 EmbedField(
@@ -108,7 +113,7 @@ class DevCog(commands.Cog, name='Dev', command_attrs=dict(hidden=True)):
         if isinstance(error, commands.CommandInvokeError) and isinstance(error.original, BotError):
             await error.original.message.send(ctx)
             return
-        if isinstance(error, commands.CommandNotFound):
+        if isinstance(error, (commands.CommandNotFound, commands.CheckFailure)):
             return
         await self.command_log_error(ctx, error)
 
