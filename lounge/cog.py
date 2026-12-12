@@ -552,4 +552,4 @@ class LoungeCog(commands.Cog, name='Lounge'):
                 return
         
         except Exception as e:
-            await self.bot.cogs['Dev'].log_error(ctx.message.content, e)
+            raise e
